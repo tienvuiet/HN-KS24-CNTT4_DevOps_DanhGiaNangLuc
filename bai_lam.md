@@ -1,6 +1,7 @@
 # Bài làm DevOps – ShopLite
 
-- Họ tên và mã sinh viên … (sinh viên điền)
+- Họ tên … Vũ Việt Tiến
+- Mã sinh viên … (sinh viên điền)
 - Lớp ghi trên repository … HN-KS24-CNTT4
 - [Repository ShopLite](https://github.com/tienvuiet/HN-KS24-CNTT4_DevOps_DanhGiaNangLuc)
 
@@ -47,6 +48,12 @@ Gateway mở cổng ra máy. Cả ba dịch vụ dùng `unless-stopped` và API 
 | 5 | Image thiếu tag `latest` và trả `dev` tại `/api/version`. | Chưa có tag thứ hai và chưa truyền tên tag vào image. | Test chạy trước bước đẩy image. Gắn tag phát hành và `latest`, truyền tên tag qua build arg `APP_VERSION`. | `docker build --build-arg APP_VERSION=deploy-verify -t shoplite:deploy-verify app`, chạy với `SPRING_PROFILES_ACTIVE=local` rồi gọi `curl -fsS http://localhost:8080/api/version` |
 
 Workflow kiểm tra commit của tag thuộc lịch sử `main` trước khi phát hành. Sau lần phát hành đầu tiên, chủ repository có thể đặt gói `shoplite-api` thành Public trong Package settings rồi xác minh kéo image bằng tài khoản chưa đăng nhập. [Quyền truy cập gói GHCR](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)
+
+### Kết quả kiểm chứng
+
+- CI chạy test, build JAR và tải artifact `shoplite-build` thành công. [ShopLite CI](https://github.com/tienvuiet/HN-KS24-CNTT4_DevOps_DanhGiaNangLuc/actions/runs/46834015318)
+- Lượt `deploy-2` đã đẩy image công khai với hai tag `deploy-2` và `latest`. Truy cập ẩn danh xác nhận hai tag có cùng digest. [Lượt phát hành](https://github.com/tienvuiet/HN-KS24-CNTT4_DevOps_DanhGiaNangLuc/actions/runs/46834024005) · [Gói GHCR](https://github.com/tienvuiet/HN-KS24-CNTT4_DevOps_DanhGiaNangLuc/pkgs/container/shoplite-api)
+- Kiểm thử Linux xác nhận hai script Intern chạy được hai lần. Image GHCR kéo được khi chưa đăng nhập, có UID 1001, dưới 350 MB, chạy profile `local` và trả phiên bản `deploy-2`. Compose Fresher giữ dữ liệu sản phẩm qua `down` và `up` với cấu hình `.env` khác giá trị mẫu. Compose Junior dùng volume mới, API trả HTTP 200 qua cổng 8090 và cả API lẫn PostgreSQL đều healthy. API có số lần khởi động lại bằng 0. [Kiểm thử Docker trên Linux](https://github.com/tienvuiet/HN-KS24-CNTT4_DevOps_DanhGiaNangLuc/actions/runs/46834476264)
 
 ### Nhật ký dùng AI
 
